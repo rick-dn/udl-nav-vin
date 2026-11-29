@@ -24,6 +24,9 @@ TOPICS=(
     /mavros/global_position/raw/fix
     /mavros/global_position/raw/gps_vel
     /mavros/state
+    # ArduPilot's own estimate (EKF3) and attitude, to compare against
+    /mavros/local_position/odom
+    /mavros/imu/data
     /sim/ground_truth/odom
     # older sim (--start, --start --sensors); topics that aren't live are skipped
     /vio/camera/image

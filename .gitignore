@@ -1,6 +1,9 @@
 # ArduPilot SITL run folder (eeprom, logs, tlogs) and recorded flights
 runs/
 
+# third-party packages built from source in vin_ws (cloned, not ours)
+vin_ws/src/robot_localization/
+
 # colcon output
 vin_ws/build/
 vin_ws/install/

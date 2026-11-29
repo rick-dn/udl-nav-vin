@@ -2,6 +2,7 @@
 # replay_run.sh - Replays a recorded bag into OpenVINS and records the run
 #
 # Usage: bash replay_run.sh <bag_name> <run_name> [--faults S] [--rate R] [--rviz]
+#                            [--estimate-topic T]
 #
 # Starts OpenVINS with the sim config, starts record_run.py, plays the bag,
 # then stops both. The run is saved to runs/eval/<run_name>/ like a live one,
@@ -12,6 +13,11 @@
 # and that copy is replayed instead, so faulted replays are repeatable too.
 # S is a file in faults/ (with or without .yaml) or a path. The scenario and
 # the fault log are copied into the run folder.
+#
+# --estimate-topic records a different estimate than OpenVINS's pose (for
+# example your fusion node's output, started separately before the replay,
+# or ArduPilot's own /mavros/local_position/odom from the bag). OpenVINS is
+# still started, since other estimators may depend on it.
 #
 # The sim must not be running (its topics would mix with the bag's), and
 # neither must another OpenVINS. Logs go to runs/replay_logs/<run_name>/.
@@ -24,13 +30,14 @@ EVAL_DIR="$VIN_DIR/runs/eval"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 show_help() {
-    echo "Usage: bash $(basename "$0") <bag_name> <run_name> [--faults S] [--rate R] [--rviz]"
+    echo "Usage: bash $(basename "$0") <bag_name> <run_name> [--faults S] [--rate R] [--rviz] [--estimate-topic T]"
     echo
     echo "  bag_name    a bag in $BAG_DIR (made with record_bag.sh)"
     echo "  run_name    output folder in $EVAL_DIR, must not exist yet"
     echo "  --faults S  inject faults from scenario S (a file in $HERE/faults/, or a path)"
     echo "  --rate R    playback speed, default 1.0 (sim speed)"
     echo "  --rviz      open RViz with OpenVINS"
+    echo "  --estimate-topic T  record T instead of /ov_msckf/poseimu (PoseWithCovarianceStamped or Odometry)"
 }
 
 BAG_NAME=""
@@ -38,11 +45,13 @@ RUN_NAME=""
 RATE="1.0"
 RVIZ="false"
 FAULTS=""
+EST_TOPIC="/ov_msckf/poseimu"
 while [ $# -gt 0 ]; do
     case "$1" in
         -h|--help) show_help; exit 0 ;;
         --rate) RATE="$2"; shift 2 ;;
         --faults) FAULTS="$2"; shift 2 ;;
+        --estimate-topic) EST_TOPIC="$2"; shift 2 ;;
         --rviz) RVIZ="true"; shift ;;
         *)
             if [ -z "$BAG_NAME" ]; then BAG_NAME="$1"
@@ -166,7 +175,7 @@ if ! ros2 topic info "$IMU_TOPIC" 2>/dev/null | grep -q "Subscription count: [1-
 fi
 
 echo "starting recorder (log: $LOG_DIR/recorder.log)"
-python3 "$HERE/record_run.py" --name "$RUN_NAME" > "$LOG_DIR/recorder.log" 2>&1 &
+python3 "$HERE/record_run.py" --name "$RUN_NAME" --estimate-topic "$EST_TOPIC" > "$LOG_DIR/recorder.log" 2>&1 &
 REC_PID=$!
 sleep 2
 
