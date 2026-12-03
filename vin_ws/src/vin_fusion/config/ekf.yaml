@@ -1,0 +1,32 @@
+ekf_filter_node:
+  ros__parameters:
+    frequency: 50.0
+    two_d_mode: false
+    use_sim_time: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    imu0: /camera/camera/imu
+    imu0_config: [false, false, false,    # x y z
+                  false, false, false,    # roll pitch yaw
+                  false, false, false,    # vx vy vz
+                  true,  true,  true,     # vroll vpitch vyaw
+                  true,  true,  true]     # ax ay az
+    imu0_remove_gravitational_acceleration: true
+
+    pose0: /fusion/baro/height
+    pose0_config: [false, false, true,    # z only
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+
+    pose1: /fusion/vio/pose
+    pose1_config: [true,  true,  true,     # x y z
+                   true,  true,  true,     # roll pitch yaw
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
